@@ -1,0 +1,241 @@
+{
+  "metadata": {
+    "title": "Spanish Pension System Crash Simulator — Monte Carlo Report",
+    "generatedAt": "2026-03-18T16:39:11.868Z",
+    "iterations": 10000,
+    "simulationPeriod": "2024–2080",
+    "modelVersion": "1.0.0"
+  },
+  "collapseStats": {
+    "p5": 2033,
+    "p50": 2037,
+    "p95": 2046,
+    "pctCollapsed": 99.6,
+    "mean": 2038
+  },
+  "reserveFundStats": {
+    "p5_finalFund": 0,
+    "p50_finalFund": 0,
+    "p95_finalFund": 0
+  },
+  "scenarioBreakdown": {
+    "pessimistic": {
+      "label": "Pessimistic (P5)",
+      "collapseYear": 2033,
+      "keyYears": [
+        {
+          "year": 2025,
+          "reserveFund": -14.06,
+          "balance": -16.13,
+          "dependencyRatio": 0.539
+        },
+        {
+          "year": 2030,
+          "reserveFund": -161.91,
+          "balance": -46.77,
+          "dependencyRatio": 0.669
+        },
+        {
+          "year": 2035,
+          "reserveFund": 0,
+          "balance": -87.13,
+          "dependencyRatio": 0.788
+        },
+        {
+          "year": 2040,
+          "reserveFund": 0,
+          "balance": -126.42,
+          "dependencyRatio": 0.898
+        },
+        {
+          "year": 2045,
+          "reserveFund": 0,
+          "balance": -167.73,
+          "dependencyRatio": 1.001
+        },
+        {
+          "year": 2050,
+          "reserveFund": 0,
+          "balance": -198.68,
+          "dependencyRatio": 1.095
+        },
+        {
+          "year": 2060,
+          "reserveFund": 0,
+          "balance": -231.15,
+          "dependencyRatio": 1.259
+        },
+        {
+          "year": 2070,
+          "reserveFund": 0,
+          "balance": -249.42,
+          "dependencyRatio": 1.395
+        },
+        {
+          "year": 2080,
+          "reserveFund": 0,
+          "balance": -306.42,
+          "dependencyRatio": 1.517
+        }
+      ]
+    },
+    "baseline": {
+      "label": "Baseline (P50)",
+      "collapseYear": 2037,
+      "keyYears": [
+        {
+          "year": 2025,
+          "reserveFund": 0.69,
+          "balance": -3.43,
+          "dependencyRatio": 0.538
+        },
+        {
+          "year": 2030,
+          "reserveFund": -157.66,
+          "balance": -47.53,
+          "dependencyRatio": 0.669
+        },
+        {
+          "year": 2035,
+          "reserveFund": -483.25,
+          "balance": -75.14,
+          "dependencyRatio": 0.789
+        },
+        {
+          "year": 2040,
+          "reserveFund": 0,
+          "balance": -112.69,
+          "dependencyRatio": 0.899
+        },
+        {
+          "year": 2045,
+          "reserveFund": 0,
+          "balance": -136.33,
+          "dependencyRatio": 0.999
+        },
+        {
+          "year": 2050,
+          "reserveFund": 0,
+          "balance": -162.09,
+          "dependencyRatio": 1.092
+        },
+        {
+          "year": 2060,
+          "reserveFund": 0,
+          "balance": -192.17,
+          "dependencyRatio": 1.261
+        },
+        {
+          "year": 2070,
+          "reserveFund": 0,
+          "balance": -217.22,
+          "dependencyRatio": 1.407
+        },
+        {
+          "year": 2080,
+          "reserveFund": 0,
+          "balance": -273.39,
+          "dependencyRatio": 1.535
+        }
+      ]
+    },
+    "optimistic": {
+      "label": "Optimistic (P95)",
+      "collapseYear": 2046,
+      "keyYears": [
+        {
+          "year": 2025,
+          "reserveFund": -16.34,
+          "balance": -14.7,
+          "dependencyRatio": 0.538
+        },
+        {
+          "year": 2030,
+          "reserveFund": -148.84,
+          "balance": -53.36,
+          "dependencyRatio": 0.669
+        },
+        {
+          "year": 2035,
+          "reserveFund": -395.99,
+          "balance": -59.19,
+          "dependencyRatio": 0.788
+        },
+        {
+          "year": 2040,
+          "reserveFund": -743.88,
+          "balance": -77.54,
+          "dependencyRatio": 0.9
+        },
+        {
+          "year": 2045,
+          "reserveFund": -1184.78,
+          "balance": -97.39,
+          "dependencyRatio": 1.004
+        },
+        {
+          "year": 2050,
+          "reserveFund": 0,
+          "balance": -123.2,
+          "dependencyRatio": 1.1
+        },
+        {
+          "year": 2060,
+          "reserveFund": 0,
+          "balance": -179.7,
+          "dependencyRatio": 1.269
+        },
+        {
+          "year": 2070,
+          "reserveFund": 0,
+          "balance": -213.98,
+          "dependencyRatio": 1.416
+        },
+        {
+          "year": 2080,
+          "reserveFund": 0,
+          "balance": -224.54,
+          "dependencyRatio": 1.547
+        }
+      ]
+    }
+  },
+  "improvements": [
+    {
+      "id": 1,
+      "title": "Retirement Age Elasticity",
+      "rationale": "Model the dynamic adjustment of retirement age (currently fixed at ~66) as a function of life expectancy improvements. Each year life expectancy rises by 0.1 years, the effective retirement age could increase by 0.075 years (3/4 rule). This directly reduces the RETIREMENT_RATE and increases active workers, strongly delaying collapse by 5–15 years in median scenarios.",
+      "complexity": "medium"
+    },
+    {
+      "id": 2,
+      "title": "Total Factor Productivity (TFP) per Worker",
+      "rationale": "Current model uses a fixed contribution-per-worker growth tied to GDP. A TFP component (driven by R&D spending, digitalization, human capital accumulation) would decouple wage growth from headcount decline — crucial as Spain ages. Model as: AvgWage(t) = AvgWage(t-1) × (1 + TFP_growth + CPI). Historical Spanish TFP ≈ 0.3–0.7% per year (Banco de España data).",
+      "complexity": "medium"
+    },
+    {
+      "id": 3,
+      "title": "Pension Benefit Reforms (Sustainability Factor)",
+      "rationale": "Spain's 2011 reform introduced a Sustainability Factor (SF) that adjusts initial pension benefits based on life expectancy at retirement. Implement SF(t) = e0_base / e0(t) where e0 is life expectancy at 65. New pensions would be reduced as longevity increases, partially offsetting the cost spiral. This is already in Spanish law but suspended since 2019.",
+      "complexity": "medium"
+    },
+    {
+      "id": 4,
+      "title": "Age-Cohort Mortality Tables (Stochastic Longevity Risk)",
+      "rationale": "Current model uses a flat MORTALITY_RETIRED rate. Real actuarial models use age-specific mortality tables (e.g. PERM/F 2000-P from UNESPA). Stochastic longevity risk (unexpected improvements in survival) is the #1 underestimated liability in defined-benefit pension systems. Implement a Lee-Carter mortality model with its own stochastic k(t) drift component.",
+      "complexity": "high"
+    },
+    {
+      "id": 5,
+      "title": "Interest Rate & Asset Liability Management",
+      "rationale": "The reserve fund currently earns a fixed 1.5% risk-free rate. In reality, fund managers allocate across asset classes (bonds, equities, real estate). Model the fund return as a stochastic process: R(t) ~ N(μ_portfolio, σ_portfolio) correlated with GDP growth (equity risk premium). A 50/50 bond-equity split has μ ≈ 4.5%, σ ≈ 8% historically — significantly different from 1.5% fixed.",
+      "complexity": "high"
+    },
+    {
+      "id": 6,
+      "title": "Political Feedback Loop (Contribution Rate Reforms)",
+      "rationale": "When the Sustainability Index drops below a threshold (e.g. 0.85), model an automatic or politically triggered increase in contribution rates (e.g. +0.5pp per year). This captures the real-world policy response and shows how reform timing affects collapse probability. Spain's PACTO DE TOLEDO provides a framework for such triggers.",
+      "complexity": "low"
+    }
+  ]
+}
