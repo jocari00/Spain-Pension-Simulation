@@ -6,6 +6,8 @@
  *   2. Reserve Fund Fan Chart    — P5/P25/P50/P75/P95 envelope over 2024-2080
  *   3. Dependency Ratio          — 3 scenario lines (P5/P50/P95 representative runs)
  *   4. Annual Balance            — 3 scenario lines showing income-expense gap
+ *   5. Effective Retirement Age  — 3 scenario lines showing LE-driven age rise [IMP 1]
+ *   6. Contribution Rate         — 3 scenario lines + 35% cap dashed line [IMP 6]
  *
  * All data is embedded inline (no external data calls after load).
  * Chart.js loaded from CDN.
@@ -63,9 +65,8 @@ export class HTMLReportGenerator {
   /** Extract a named field from a representative scenario's yearly states. */
   private extractScenarioLine(
     scenarioKey: 'pessimistic' | 'baseline' | 'optimistic',
-    field: 'reserveFund' | 'annualBalance' | 'dependencyRatio'
+    field: 'reserveFund' | 'annualBalance' | 'dependencyRatio' | 'effectiveRetirementAge' | 'currentContributionRate'
   ): ScenarioLine {
-    // Find the representative iteration (the one used in the scenario summary)
     const scenario = this.report.scenarioBreakdown[scenarioKey];
     const collapseTarget = scenario.collapseYear;
 
@@ -84,7 +85,7 @@ export class HTMLReportGenerator {
 
     return rep.yearlyStates.map(s => ({
       year: s.year,
-      value: parseFloat((s[field] as number).toFixed(3)),
+      value: parseFloat((s[field] as number).toFixed(4)),
     }));
   }
 
@@ -124,6 +125,14 @@ export class HTMLReportGenerator {
     const baseDepRatio = this.extractScenarioLine('baseline',    'dependencyRatio');
     const optiDepRatio = this.extractScenarioLine('optimistic',  'dependencyRatio');
 
+    const pessRetAge = this.extractScenarioLine('pessimistic', 'effectiveRetirementAge');
+    const baseRetAge = this.extractScenarioLine('baseline',    'effectiveRetirementAge');
+    const optiRetAge = this.extractScenarioLine('optimistic',  'effectiveRetirementAge');
+
+    const pessContrib = this.extractScenarioLine('pessimistic', 'currentContributionRate');
+    const baseContrib = this.extractScenarioLine('baseline',    'currentContributionRate');
+    const optiContrib = this.extractScenarioLine('optimistic',  'currentContributionRate');
+
     const embeddedData = JSON.stringify({
       years: this.years,
       iterations: n,
@@ -134,9 +143,9 @@ export class HTMLReportGenerator {
       balanceBand,
       depRatioBand,
       scenarios: {
-        pessimistic: { reserve: pessReserve, balance: pessBalance, depRatio: pessDepRatio },
-        baseline:    { reserve: baseReserve, balance: baseBalance, depRatio: baseDepRatio },
-        optimistic:  { reserve: optiReserve, balance: optiBalance, depRatio: optiDepRatio },
+        pessimistic: { reserve: pessReserve, balance: pessBalance, depRatio: pessDepRatio, retAge: pessRetAge, contrib: pessContrib },
+        baseline:    { reserve: baseReserve, balance: baseBalance, depRatio: baseDepRatio, retAge: baseRetAge, contrib: baseContrib },
+        optimistic:  { reserve: optiReserve, balance: optiBalance, depRatio: optiDepRatio, retAge: optiRetAge, contrib: optiContrib },
       },
       improvements: this.report.improvements,
       generatedAt: this.report.metadata.generatedAt,
@@ -153,7 +162,7 @@ export class HTMLReportGenerator {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spain Pension Crash Simulator — Report</title>
+  <title>Spain Pension Crash Simulator — Report v2.0.0</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -207,6 +216,10 @@ export class HTMLReportGenerator {
       margin-right: 6px;
       margin-top: 8px;
     }
+    .tag-v2 {
+      background: #1a2744;
+      color: var(--blue);
+    }
 
     /* ── Stats Cards ─────────────────────────────────────────── */
     .stats-grid {
@@ -243,6 +256,7 @@ export class HTMLReportGenerator {
     .yellow { color: var(--yellow); }
     .green  { color: var(--green); }
     .blue   { color: var(--blue); }
+    .muted  { color: var(--muted); }
 
     /* ── Charts Grid ─────────────────────────────────────────── */
     .charts-grid {
@@ -342,10 +356,16 @@ export class HTMLReportGenerator {
 
 <header>
   <h1>Spanish Pension System Crash Simulator</h1>
-  <p>Monte Carlo PAYG Model · 2024–2080 · v1.0.0</p>
+  <p>Monte Carlo PAYG Model · 2024–2080 · v2.0.0 — 6 Actuarial Improvements</p>
   <span class="tag">10,000 iterations</span>
   <span class="tag">Box-Muller stochastics</span>
   <span class="tag">CPI · GDP · Migration · Fertility</span>
+  <span class="tag tag-v2">IMP1: LE-linked retirement age</span>
+  <span class="tag tag-v2">IMP2: TFP wages</span>
+  <span class="tag tag-v2">IMP3: Sustainability Factor</span>
+  <span class="tag tag-v2">IMP4: Stochastic longevity</span>
+  <span class="tag tag-v2">IMP5: ALM portfolio</span>
+  <span class="tag tag-v2">IMP6: Political feedback</span>
 </header>
 
 <div class="stats-grid" id="statsGrid"></div>
@@ -371,10 +391,20 @@ export class HTMLReportGenerator {
     <p>Income minus pension expenses per year. Persistent negative values drain the reserve fund</p>
     <div class="chart-wrapper"><canvas id="balanceChart"></canvas></div>
   </div>
+  <div class="chart-card">
+    <h3>Effective Retirement Age — 3 Scenarios [IMP 1]</h3>
+    <p>Retirement age rises as life expectancy increases (3/4 rule). Reduces retirement rate, extends active worker pool</p>
+    <div class="chart-wrapper"><canvas id="retAgeChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <h3>Contribution Rate — 3 Scenarios [IMP 6]</h3>
+    <p>Rate rises by +0.5pp/yr when Sustainability Index &lt; 0.85 (political trigger). Dashed line = 35% hard cap</p>
+    <div class="chart-wrapper"><canvas id="contribChart"></canvas></div>
+  </div>
 </div>
 
 <div class="improvements">
-  <h2>Model Improvement Suggestions (v1 → v2)</h2>
+  <h2>Actuarial Improvements — Implemented in v2.0.0</h2>
   <div class="imp-grid" id="impGrid"></div>
 </div>
 
@@ -557,6 +587,60 @@ new Chart(document.getElementById('balanceChart'), {
   }
 });
 
+// ── Chart 5: Effective Retirement Age [IMP 1] ────────────────────────────────
+new Chart(document.getElementById('retAgeChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [
+      { label: 'Base (66.5)', data: labels.map(() => 66.5), borderColor: 'rgba(100,116,139,0.4)', borderDash: [5,4], borderWidth: 1, pointRadius: 0, fill: false },
+      { label: 'Pessimistic (P5)',  data: RAW.scenarios.pessimistic.retAge.map(toY), borderColor: '#f87171', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+      { label: 'Baseline (P50)',    data: RAW.scenarios.baseline.retAge.map(toY),    borderColor: '#60a5fa', borderWidth: 2,   pointRadius: 0, tension: 0.3, fill: false },
+      { label: 'Optimistic (P95)', data: RAW.scenarios.optimistic.retAge.map(toY),  borderColor: '#4ade80', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: true, labels: { boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => \` \${ctx.dataset.label}: \${ctx.parsed.y.toFixed(1)} years\` } }
+    },
+    scales: {
+      x: { grid: { color: '#1e2535' }, ticks: { maxTicksLimit: 10 } },
+      y: { grid: { color: '#1e2535' }, title: { display: true, text: 'Retirement age (years)' }, min: 66 }
+    }
+  }
+});
+
+// ── Chart 6: Contribution Rate [IMP 6] ───────────────────────────────────────
+new Chart(document.getElementById('contribChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [
+      { label: '35% cap', data: labels.map(() => 0.35), borderColor: 'rgba(248,113,113,0.5)', borderDash: [5,4], borderWidth: 1, pointRadius: 0, fill: false },
+      { label: 'Pessimistic (P5)',  data: RAW.scenarios.pessimistic.contrib.map(toY), borderColor: '#f87171', borderWidth: 1.5, pointRadius: 0, tension: 0.1, fill: false },
+      { label: 'Baseline (P50)',    data: RAW.scenarios.baseline.contrib.map(toY),    borderColor: '#60a5fa', borderWidth: 2,   pointRadius: 0, tension: 0.1, fill: false },
+      { label: 'Optimistic (P95)', data: RAW.scenarios.optimistic.contrib.map(toY),  borderColor: '#4ade80', borderWidth: 1.5, pointRadius: 0, tension: 0.1, fill: false },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: true, labels: { boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => \` \${ctx.dataset.label}: \${(ctx.parsed.y * 100).toFixed(1)}%\` } }
+    },
+    scales: {
+      x: { grid: { color: '#1e2535' }, ticks: { maxTicksLimit: 10 } },
+      y: { grid: { color: '#1e2535' }, title: { display: true, text: 'Contribution rate' },
+           ticks: { callback: v => (v * 100).toFixed(0) + '%' },
+           min: 0.27, max: 0.37 }
+    }
+  }
+});
+
 // ── Improvement cards ─────────────────────────────────────────────────────────
 const impGrid = document.getElementById('impGrid');
 RAW.improvements.forEach(imp => {
@@ -575,7 +659,7 @@ RAW.improvements.forEach(imp => {
 // ── Footer ────────────────────────────────────────────────────────────────────
 document.getElementById('footer').textContent =
   'Generated ' + new Date(RAW.generatedAt).toLocaleString() +
-  ' · Spain Pension Crash Simulator v1.0.0 · Monte Carlo PAYG Model';
+  ' · Spain Pension Crash Simulator v2.0.0 · Monte Carlo PAYG Model · 6 Actuarial Improvements';
 </script>
 </body>
 </html>`;

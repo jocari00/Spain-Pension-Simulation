@@ -28,6 +28,27 @@ export interface BaseParameters {
   contributionRate: number;         // % of wage going to Social Security
   meiFraction: number;              // MEI revenue as fraction of GDP
 
+  // --- Life Expectancy / Retirement (IMP 1 & 4) ---
+  initialLifeExpectancyAt65: number; // years (LE at 65, INE 2024 ≈ 20.4)
+  baseRetirementAge: number;         // legal retirement age (Spain 2024 = 66.5)
+  retirementAge34Rule: number;       // fraction of LE gain passed to retirement age (0.75)
+  leAnnualGainMean: number;          // mean LE years gained per year
+  leAnnualGainStddev: number;        // stddev of LE annual gain
+
+  // --- Total Factor Productivity (IMP 2) ---
+  tfpMeanGrowth: number;             // mean annual TFP growth
+  tfpStddev: number;                 // TFP volatility
+
+  // --- Asset-Liability Management / Portfolio (IMP 5) ---
+  portfolioMu: number;               // mean annual return on reserve fund
+  portfolioSigma: number;            // annual volatility of portfolio
+  portfolioGDPCorr: number;          // correlation of portfolio return to GDP growth
+
+  // --- Political Feedback (IMP 6) ---
+  politicalTriggerSI: number;        // SI threshold triggering contribution rate increase
+  politicalContribIncrement: number; // contribution rate increase per year when triggered
+  maxContributionRate: number;       // hard cap on contribution rate
+
   // --- Collapse thresholds ---
   collapseDeficitGDPRatio: number;  // e.g. 0.05 = deficit > 5% GDP
 }
@@ -59,6 +80,16 @@ export interface EconomyState {
   annualExpenses: number;           // €B
   annualBalance: number;            // €B
   meiRevenue: number;               // €B
+
+  // v2 — Actuarial improvements
+  lifeExpectancyAt65: number;       // current LE at age 65 (years) (IMP 4)
+  effectiveRetirementAge: number;   // retirement age after LE adjustment (IMP 1)
+  dynamicRetirementRate: number;    // retirement rate adjusted for effective age (IMP 1)
+  sustainabilityFactor: number;     // SF = initialLE / currentLE, ≤ 1.0 (IMP 3)
+  portfolioReturn: number;          // stochastic annual return on reserve fund (IMP 5)
+  currentContributionRate: number;  // may rise via political trigger (IMP 6)
+  tfpGrowth: number;                // TFP shock this year (IMP 2)
+  sustainabilityIndex: number;      // SI = income / expenses ratio
 
   // Status flags
   isCollapsed: boolean;
@@ -106,7 +137,14 @@ export interface SimulationReport {
 export interface ScenarioSummary {
   label: string;
   collapseYear: number | null;
-  keyYears: Array<{ year: number; reserveFund: number; balance: number; dependencyRatio: number }>;
+  keyYears: Array<{
+    year: number;
+    reserveFund: number;
+    balance: number;
+    dependencyRatio: number;
+    retirementAge: number;
+    contributionRate: number;
+  }>;
 }
 
 export interface ImprovementSuggestion {

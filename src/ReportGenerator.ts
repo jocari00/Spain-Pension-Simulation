@@ -96,6 +96,8 @@ export class ReportGenerator {
         reserveFund: parseFloat(state.reserveFund.toFixed(2)),
         balance: parseFloat(state.annualBalance.toFixed(2)),
         dependencyRatio: parseFloat(state.dependencyRatio.toFixed(3)),
+        retirementAge: parseFloat(state.effectiveRetirementAge.toFixed(2)),
+        contributionRate: parseFloat(state.currentContributionRate.toFixed(4)),
       };
     }).filter((s): s is NonNullable<typeof s> => s !== null);
 
@@ -111,9 +113,9 @@ export class ReportGenerator {
       {
         id: 1,
         title: 'Retirement Age Elasticity',
-        rationale: 'Model the dynamic adjustment of retirement age (currently fixed at ~66) ' +
+        rationale: '[IMPLEMENTED v2] Model the dynamic adjustment of retirement age (currently fixed at ~66) ' +
           'as a function of life expectancy improvements. Each year life expectancy rises by 0.1 years, ' +
-          'the effective retirement age could increase by 0.075 years (3/4 rule). ' +
+          'the effective retirement age increases by 0.075 years (3/4 rule). ' +
           'This directly reduces the RETIREMENT_RATE and increases active workers, ' +
           'strongly delaying collapse by 5–15 years in median scenarios.',
         complexity: 'medium',
@@ -121,51 +123,46 @@ export class ReportGenerator {
       {
         id: 2,
         title: 'Total Factor Productivity (TFP) per Worker',
-        rationale: 'Current model uses a fixed contribution-per-worker growth tied to GDP. ' +
-          'A TFP component (driven by R&D spending, digitalization, human capital accumulation) ' +
-          'would decouple wage growth from headcount decline — crucial as Spain ages. ' +
-          'Model as: AvgWage(t) = AvgWage(t-1) × (1 + TFP_growth + CPI). ' +
-          'Historical Spanish TFP ≈ 0.3–0.7% per year (Banco de España data).',
+        rationale: '[IMPLEMENTED v2] TFP component decouples wage growth from headcount decline — crucial as Spain ages. ' +
+          'wageGrowth(t) = max(0, TFP_shock(t) + CPI(t) × 0.4). ' +
+          'Historical Spanish TFP ≈ 0.3–0.7% per year (Banco de España data). ' +
+          'Replaces GDP-linked formula, preserving productivity even during demographic contraction.',
         complexity: 'medium',
       },
       {
         id: 3,
         title: 'Pension Benefit Reforms (Sustainability Factor)',
-        rationale: 'Spain\'s 2011 reform introduced a Sustainability Factor (SF) that adjusts ' +
-          'initial pension benefits based on life expectancy at retirement. ' +
-          'Implement SF(t) = e0_base / e0(t) where e0 is life expectancy at 65. ' +
-          'New pensions would be reduced as longevity increases, partially offsetting ' +
-          'the cost spiral. This is already in Spanish law but suspended since 2019.',
+        rationale: '[IMPLEMENTED v2] Sustainability Factor SF(t) = initialLE / currentLE adjusts ' +
+          'initial pension benefits for new retirees as longevity increases. ' +
+          'Existing pensions continue CPI+MEI indexation; new pensions multiplied by SF ≤ 1.0. ' +
+          'This is already in Spanish law (2011 reform) but suspended since 2019.',
         complexity: 'medium',
       },
       {
         id: 4,
         title: 'Age-Cohort Mortality Tables (Stochastic Longevity Risk)',
-        rationale: 'Current model uses a flat MORTALITY_RETIRED rate. Real actuarial models ' +
-          'use age-specific mortality tables (e.g. PERM/F 2000-P from UNESPA). ' +
-          'Stochastic longevity risk (unexpected improvements in survival) is the #1 underestimated ' +
-          'liability in defined-benefit pension systems. Implement a Lee-Carter mortality model ' +
-          'with its own stochastic k(t) drift component.',
+        rationale: '[IMPLEMENTED v2] Stochastic longevity model: LE at 65 drifts each year via ' +
+          'N(0.10, 0.04) gain. Dynamic mortality: mortalityRetired(t) = baseRate × (initialLE / currentLE). ' +
+          'Captures the #1 underestimated liability in defined-benefit pension systems. ' +
+          'Full Lee-Carter cohort tables would be the next enhancement.',
         complexity: 'high',
       },
       {
         id: 5,
         title: 'Interest Rate & Asset Liability Management',
-        rationale: 'The reserve fund currently earns a fixed 1.5% risk-free rate. ' +
-          'In reality, fund managers allocate across asset classes (bonds, equities, real estate). ' +
-          'Model the fund return as a stochastic process: R(t) ~ N(μ_portfolio, σ_portfolio) ' +
-          'correlated with GDP growth (equity risk premium). A 50/50 bond-equity split ' +
-          'has μ ≈ 4.5%, σ ≈ 8% historically — significantly different from 1.5% fixed.',
+        rationale: '[IMPLEMENTED v2] Reserve fund earns stochastic portfolio return: ' +
+          'R(t) = clip(μ_portfolio + ρ×GDP_growth + √(1-ρ²)×σ×ε, -30%, +40%) ' +
+          'where μ=4.5%, σ=8%, ρ=0.40. ' +
+          'A 50/50 bond-equity split has μ≈4.5%, σ≈8% historically — vs. fixed 1.5% in v1.',
         complexity: 'high',
       },
       {
         id: 6,
         title: 'Political Feedback Loop (Contribution Rate Reforms)',
-        rationale: 'When the Sustainability Index drops below a threshold (e.g. 0.85), ' +
-          'model an automatic or politically triggered increase in contribution rates ' +
-          '(e.g. +0.5pp per year). This captures the real-world policy response and shows ' +
-          'how reform timing affects collapse probability. Spain\'s PACTO DE TOLEDO provides ' +
-          'a framework for such triggers.',
+        rationale: '[IMPLEMENTED v2] When SI < 0.85 (Pacto de Toledo threshold), ' +
+          'contribution rate rises by +0.5pp/year, capped at 35%. ' +
+          'Shows how reform timing affects collapse probability and demonstrates ' +
+          'the trade-off between higher contributions and longer system solvency.',
         complexity: 'low',
       },
     ];
@@ -185,7 +182,7 @@ export class ReportGenerator {
         generatedAt: new Date().toISOString(),
         iterations: this.totalIterations,
         simulationPeriod: '2024–2080',
-        modelVersion: '1.0.0',
+        modelVersion: '2.0.0',
       },
       collapseStats,
       reserveFundStats,

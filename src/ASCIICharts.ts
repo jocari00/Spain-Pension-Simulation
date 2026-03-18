@@ -165,6 +165,46 @@ export function printDependencyRatioTable(report: SimulationReport): void {
 }
 
 /**
+ * Print retirement age and contribution rate table for the 3 scenarios. [IMP 1 + IMP 6]
+ */
+export function printImprovementsChart(report: SimulationReport): void {
+  const KEY_YEARS = [2025, 2030, 2035, 2040, 2045, 2050, 2060, 2070, 2080];
+
+  const pess = report.scenarioBreakdown.pessimistic;
+  const base = report.scenarioBreakdown.baseline;
+  const opti = report.scenarioBreakdown.optimistic;
+
+  function getRetAge(scenario: typeof pess, year: number): string {
+    const s = scenario.keyYears.find(k => k.year === year);
+    if (!s) return '  —  ';
+    return lpad(s.retirementAge.toFixed(1), 5);
+  }
+
+  function getContrib(scenario: typeof pess, year: number): string {
+    const s = scenario.keyYears.find(k => k.year === year);
+    if (!s) return '   —   ';
+    return lpad((s.contributionRate * 100).toFixed(1) + '%', 7);
+  }
+
+  console.log('\n  ' + hRule());
+  console.log('  RETIREMENT AGE & CONTRIBUTION RATE  [IMP 1: LE-linked age · IMP 6: political trigger]');
+  console.log('  ' + hRule());
+  console.log(`  ${'YEAR'.padEnd(6)}  ${'P5 Age'.padEnd(8)}  ${'P50 Age'.padEnd(9)}  ${'P95 Age'.padEnd(8)}  ${'P5 Rate'.padEnd(9)}  ${'P50 Rate'.padEnd(10)}  P95 Rate`);
+  console.log('  ' + hRule('·'));
+
+  for (const y of KEY_YEARS) {
+    const rP = getRetAge(pess, y);
+    const rB = getRetAge(base, y);
+    const rO = getRetAge(opti, y);
+    const cP = getContrib(pess, y);
+    const cB = getContrib(base, y);
+    const cO = getContrib(opti, y);
+    console.log(`  ${String(y).padEnd(6)}  ${rP.padEnd(8)}  ${rB.padEnd(9)}  ${rO.padEnd(8)}  ${cP.padEnd(9)}  ${cB.padEnd(10)}  ${cO}`);
+  }
+  console.log('  ' + hRule());
+}
+
+/**
  * Print all ASCII visualizations in sequence.
  */
 export function printAllASCIICharts(
@@ -174,4 +214,5 @@ export function printAllASCIICharts(
   printCollapseHistogram(results, results.length);
   printReserveFundTable(report);
   printDependencyRatioTable(report);
+  printImprovementsChart(report);
 }

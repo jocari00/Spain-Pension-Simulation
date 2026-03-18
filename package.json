@@ -1,6 +1,6 @@
 {
   "name": "spain-pension-crash-simulator",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Spanish Pension System Crash Simulator (2024-2080) — Monte Carlo stochastic model",
   "main": "dist/index.js",
   "scripts": {

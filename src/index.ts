@@ -15,12 +15,12 @@ import { IterationResult } from './types';
 function printBanner(): void {
   console.log('\n' + '═'.repeat(65));
   console.log('  SPANISH PENSION SYSTEM CRASH SIMULATOR (2024-2080)');
-  console.log('  Monte Carlo Engine — v1.0.0');
+  console.log('  Monte Carlo Engine — v2.0.0');
   console.log('  Actuarial Model: Pay-As-You-Go (PAYG) / Reparto');
   console.log('═'.repeat(65));
   console.log(`  Iterations:   ${SIMULATION_ITERATIONS.toLocaleString()}`);
   console.log(`  Horizon:      ${SPAIN_2024_PARAMS.startYear}–${SPAIN_2024_PARAMS.endYear}`);
-  console.log(`  Stochastics:  CPI, GDP Growth, Net Migration, Fertility`);
+  console.log(`  Stochastics:  CPI · GDP · Migration · Fertility · LE · TFP · Portfolio`);
   console.log('═'.repeat(65) + '\n');
 }
 

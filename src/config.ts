@@ -36,6 +36,27 @@ export const SPAIN_2024_PARAMS: BaseParameters = {
   contributionRate:      0.2835, // 28.35% (employer + employee SS contribution)
   meiFraction:           0.0003, // MEI ~ 0.03% of GDP (Mecanismo Equidad Intergeneracional 2023)
 
+  // ── Life Expectancy / Retirement (IMP 1 & 4) ─────────────────────────────
+  initialLifeExpectancyAt65: 20.4,  // years (INE 2024 — Spain LE at 65)
+  baseRetirementAge:          66.5, // Spain 2024 legal retirement age
+  retirementAge34Rule:        0.75, // 3/4 of LE gain passed to retirement age
+  leAnnualGainMean:           0.10, // mean years LE gained per year (historical INE trend)
+  leAnnualGainStddev:         0.04, // stddev of annual LE gain
+
+  // ── Total Factor Productivity (IMP 2) ────────────────────────────────────
+  tfpMeanGrowth: 0.005, // 0.5% mean TFP growth (Banco de España historical)
+  tfpStddev:     0.003, // volatility of TFP shocks
+
+  // ── Asset-Liability Management / Portfolio (IMP 5) ───────────────────────
+  portfolioMu:      0.045, // 4.5% mean annual return (50/50 bond-equity historically)
+  portfolioSigma:   0.08,  // 8% annual volatility
+  portfolioGDPCorr: 0.40,  // correlation with GDP growth (equity risk premium)
+
+  // ── Political Feedback (IMP 6) ────────────────────────────────────────────
+  politicalTriggerSI:        0.85, // SI < 0.85 triggers contribution rate increase
+  politicalContribIncrement: 0.005, // +0.5pp per year when triggered
+  maxContributionRate:       0.35, // hard cap at 35%
+
   // ── Collapse threshold ────────────────────────────────────────────────────
   collapseDeficitGDPRatio: 0.05, // structural deficit > 5% of GDP with zero reserves
 };
