@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Spanish Pension System Crash Simulator — Monte Carlo Report",
-    "generatedAt": "2026-03-18T16:39:11.868Z",
+    "generatedAt": "2026-03-18T16:48:28.773Z",
     "iterations": 10000,
     "simulationPeriod": "2024–2080",
     "modelVersion": "1.0.0"
@@ -10,7 +10,7 @@
     "p5": 2033,
     "p50": 2037,
     "p95": 2046,
-    "pctCollapsed": 99.6,
+    "pctCollapsed": 99.5,
     "mean": 2038
   },
   "reserveFundStats": {
@@ -25,57 +25,57 @@
       "keyYears": [
         {
           "year": 2025,
-          "reserveFund": -14.06,
-          "balance": -16.13,
-          "dependencyRatio": 0.539
+          "reserveFund": 24.08,
+          "balance": -0.05,
+          "dependencyRatio": 0.538
         },
         {
           "year": 2030,
-          "reserveFund": -161.91,
-          "balance": -46.77,
+          "reserveFund": -112.41,
+          "balance": -45.83,
           "dependencyRatio": 0.669
         },
         {
           "year": 2035,
           "reserveFund": 0,
-          "balance": -87.13,
-          "dependencyRatio": 0.788
+          "balance": -70.46,
+          "dependencyRatio": 0.79
         },
         {
           "year": 2040,
           "reserveFund": 0,
-          "balance": -126.42,
-          "dependencyRatio": 0.898
+          "balance": -110.55,
+          "dependencyRatio": 0.903
         },
         {
           "year": 2045,
           "reserveFund": 0,
-          "balance": -167.73,
-          "dependencyRatio": 1.001
+          "balance": -146.43,
+          "dependencyRatio": 1.006
         },
         {
           "year": 2050,
           "reserveFund": 0,
-          "balance": -198.68,
-          "dependencyRatio": 1.095
+          "balance": -175.57,
+          "dependencyRatio": 1.103
         },
         {
           "year": 2060,
           "reserveFund": 0,
-          "balance": -231.15,
-          "dependencyRatio": 1.259
+          "balance": -221.46,
+          "dependencyRatio": 1.274
         },
         {
           "year": 2070,
           "reserveFund": 0,
-          "balance": -249.42,
-          "dependencyRatio": 1.395
+          "balance": -218.04,
+          "dependencyRatio": 1.422
         },
         {
           "year": 2080,
           "reserveFund": 0,
-          "balance": -306.42,
-          "dependencyRatio": 1.517
+          "balance": -242.13,
+          "dependencyRatio": 1.556
         }
       ]
     },
@@ -85,57 +85,57 @@
       "keyYears": [
         {
           "year": 2025,
-          "reserveFund": 0.69,
-          "balance": -3.43,
-          "dependencyRatio": 0.538
+          "reserveFund": 14.54,
+          "balance": -5.46,
+          "dependencyRatio": 0.539
         },
         {
           "year": 2030,
-          "reserveFund": -157.66,
-          "balance": -47.53,
-          "dependencyRatio": 0.669
+          "reserveFund": -112.34,
+          "balance": -37.44,
+          "dependencyRatio": 0.67
         },
         {
           "year": 2035,
-          "reserveFund": -483.25,
-          "balance": -75.14,
-          "dependencyRatio": 0.789
+          "reserveFund": -442.84,
+          "balance": -85.46,
+          "dependencyRatio": 0.791
         },
         {
           "year": 2040,
           "reserveFund": 0,
-          "balance": -112.69,
-          "dependencyRatio": 0.899
+          "balance": -107.46,
+          "dependencyRatio": 0.903
         },
         {
           "year": 2045,
           "reserveFund": 0,
-          "balance": -136.33,
-          "dependencyRatio": 0.999
+          "balance": -119,
+          "dependencyRatio": 1.007
         },
         {
           "year": 2050,
           "reserveFund": 0,
-          "balance": -162.09,
-          "dependencyRatio": 1.092
+          "balance": -131.61,
+          "dependencyRatio": 1.103
         },
         {
           "year": 2060,
           "reserveFund": 0,
-          "balance": -192.17,
-          "dependencyRatio": 1.261
+          "balance": -192.91,
+          "dependencyRatio": 1.272
         },
         {
           "year": 2070,
           "reserveFund": 0,
-          "balance": -217.22,
-          "dependencyRatio": 1.407
+          "balance": -201.19,
+          "dependencyRatio": 1.424
         },
         {
           "year": 2080,
           "reserveFund": 0,
-          "balance": -273.39,
-          "dependencyRatio": 1.535
+          "balance": -233.35,
+          "dependencyRatio": 1.555
         }
       ]
     },
@@ -145,57 +145,57 @@
       "keyYears": [
         {
           "year": 2025,
-          "reserveFund": -16.34,
-          "balance": -14.7,
+          "reserveFund": 8.77,
+          "balance": -9.95,
           "dependencyRatio": 0.538
         },
         {
           "year": 2030,
-          "reserveFund": -148.84,
-          "balance": -53.36,
+          "reserveFund": -116.07,
+          "balance": -38.83,
           "dependencyRatio": 0.669
         },
         {
           "year": 2035,
-          "reserveFund": -395.99,
-          "balance": -59.19,
-          "dependencyRatio": 0.788
+          "reserveFund": -405.78,
+          "balance": -70.78,
+          "dependencyRatio": 0.791
         },
         {
           "year": 2040,
-          "reserveFund": -743.88,
-          "balance": -77.54,
-          "dependencyRatio": 0.9
+          "reserveFund": -792.2,
+          "balance": -78.07,
+          "dependencyRatio": 0.905
         },
         {
           "year": 2045,
-          "reserveFund": -1184.78,
-          "balance": -97.39,
-          "dependencyRatio": 1.004
+          "reserveFund": -1244.46,
+          "balance": -106.05,
+          "dependencyRatio": 1.013
         },
         {
           "year": 2050,
           "reserveFund": 0,
-          "balance": -123.2,
-          "dependencyRatio": 1.1
+          "balance": -115.33,
+          "dependencyRatio": 1.113
         },
         {
           "year": 2060,
           "reserveFund": 0,
-          "balance": -179.7,
-          "dependencyRatio": 1.269
+          "balance": -138.52,
+          "dependencyRatio": 1.292
         },
         {
           "year": 2070,
           "reserveFund": 0,
-          "balance": -213.98,
-          "dependencyRatio": 1.416
+          "balance": -170.65,
+          "dependencyRatio": 1.45
         },
         {
           "year": 2080,
           "reserveFund": 0,
-          "balance": -224.54,
-          "dependencyRatio": 1.547
+          "balance": -203.93,
+          "dependencyRatio": 1.589
         }
       ]
     }

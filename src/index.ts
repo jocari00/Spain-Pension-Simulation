@@ -7,6 +7,8 @@ import * as cliProgress from 'cli-progress';
 import * as path from 'path';
 import { SimulationEngine } from './SimulationEngine';
 import { ReportGenerator } from './ReportGenerator';
+import { HTMLReportGenerator } from './HTMLReportGenerator';
+import { printAllASCIICharts } from './ASCIICharts';
 import { SPAIN_2024_PARAMS, SIMULATION_ITERATIONS } from './config';
 import { IterationResult } from './types';
 
@@ -101,8 +103,17 @@ async function main(): Promise<void> {
 
   printResults(report);
 
-  const outputPath = path.join(process.cwd(), 'simulation_report.json');
-  generator.writeToFile(report, outputPath);
+  // ── ASCII terminal charts ─────────────────────────────────────────────────
+  printAllASCIICharts(report, results);
+
+  // ── Write JSON + HTML reports ─────────────────────────────────────────────
+  console.log('\n  Output files:');
+  const jsonPath = path.join(process.cwd(), 'simulation_report.json');
+  generator.writeToFile(report, jsonPath);
+
+  const htmlPath = path.join(process.cwd(), 'simulation_report.html');
+  const htmlGen = new HTMLReportGenerator(results, report);
+  htmlGen.generate(htmlPath);
 }
 
 main().catch(err => {

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spain Pension Crash Simulator — Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg:       #0b0e14;
+      --surface:  #131720;
+      --border:   #1e2535;
+      --text:     #e2e8f0;
+      --muted:    #64748b;
+      --red:      #f87171;
+      --orange:   #fb923c;
+      --yellow:   #facc15;
+      --green:    #4ade80;
+      --blue:     #60a5fa;
+      --purple:   #a78bfa;
+      --cyan:     #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 32px 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+    header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+    header p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--border);
+      color: var(--muted);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      margin-right: 6px;
+      margin-top: 8px;
+    }
+
+    /* ── Stats Cards ─────────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .stat-card .label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+    .stat-card .value {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-card .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .red    { color: var(--red); }
+    .orange { color: var(--orange); }
+    .yellow { color: var(--yellow); }
+    .green  { color: var(--green); }
+    .blue   { color: var(--blue); }
+
+    /* ── Charts Grid ─────────────────────────────────────────── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+    }
+    .chart-card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .chart-card p {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .chart-wrapper {
+      position: relative;
+      height: 280px;
+    }
+
+    /* ── Improvements ────────────────────────────────────────── */
+    .improvements h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+    }
+    .imp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .imp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .imp-card .imp-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .imp-card .imp-id {
+      background: var(--border);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 2px 7px;
+      min-width: 26px;
+      text-align: center;
+    }
+    .imp-card .imp-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .badge {
+      margin-left: auto;
+      border-radius: 4px;
+      padding: 1px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge-low    { background: #14532d; color: var(--green); }
+    .badge-medium { background: #78350f; color: var(--yellow); }
+    .badge-high   { background: #450a0a; color: var(--red); }
+    .imp-card p { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Spanish Pension System Crash Simulator</h1>
+  <p>Monte Carlo PAYG Model · 2024–2080 · v1.0.0</p>
+  <span class="tag">10,000 iterations</span>
+  <span class="tag">Box-Muller stochastics</span>
+  <span class="tag">CPI · GDP · Migration · Fertility</span>
+</header>
+
+<div class="stats-grid" id="statsGrid"></div>
+
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3>Collapse Year Distribution</h3>
+    <p>How many of the 10,000 iterations collapse in each year — shows the probability mass of the crisis window</p>
+    <div class="chart-wrapper"><canvas id="histChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <h3>Reserve Fund (Fondo de Reserva) — Fan Chart</h3>
+    <p>P5/P25/P50/P75/P95 envelope across all iterations. Lines = P5 / P50 / P95 representative scenarios</p>
+    <div class="chart-wrapper"><canvas id="reserveChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <h3>Dependency Ratio — 3 Scenarios</h3>
+    <p>Retirees ÷ Active Workers. Ratio ≥ 1.0 = structural insolvency. Red line marks the critical threshold</p>
+    <div class="chart-wrapper"><canvas id="depChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <h3>Annual Balance — 3 Scenarios (€B / year)</h3>
+    <p>Income minus pension expenses per year. Persistent negative values drain the reserve fund</p>
+    <div class="chart-wrapper"><canvas id="balanceChart"></canvas></div>
+  </div>
+</div>
+
+<div class="improvements">
+  <h2>Model Improvement Suggestions (v1 → v2)</h2>
+  <div class="imp-grid" id="impGrid"></div>
+</div>
+
+<footer id="footer"></footer>
+
+<script>
+const RAW = {"years":[2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047,2048,2049,2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062,2063,2064,2065,2066,2067,2068,2069,2070,2071,2072,2073,2074,2075,2076,2077,2078,2079,2080],"iterations":10000,"collapseStats":{"p5":2033,"p50":2037,"p95":2046,"pctCollapsed":99.5,"mean":2038},"reserveFundStats":{"p5_finalFund":0,"p50_finalFund":0,"p95_finalFund":0},"histogram":[{"year":2029,"count":1},{"year":2030,"count":15},{"year":2031,"count":97},{"year":2032,"count":255},{"year":2033,"count":619},{"year":2034,"count":865},{"year":2035,"count":1078},{"year":2036,"count":1268},{"year":2037,"count":1207},{"year":2038,"count":1030},{"year":2039,"count":853},{"year":2040,"count":620},{"year":2041,"count":493},{"year":2042,"count":374},{"year":2043,"count":262},{"year":2044,"count":185},{"year":2045,"count":159},{"year":2046,"count":118},{"year":2047,"count":85},{"year":2048,"count":76},{"year":2049,"count":60},{"year":2050,"count":46},{"year":2051,"count":39},{"year":2052,"count":28},{"year":2053,"count":23},{"year":2054,"count":13},{"year":2055,"count":10},{"year":2056,"count":11},{"year":2057,"count":4},{"year":2058,"count":10},{"year":2059,"count":7},{"year":2060,"count":7},{"year":2061,"count":1},{"year":2062,"count":7},{"year":2063,"count":3},{"year":2064,"count":2},{"year":2065,"count":9},{"year":2066,"count":2},{"year":2067,"count":2},{"year":2068,"count":1},{"year":2070,"count":1},{"year":2071,"count":2},{"year":2072,"count":1},{"year":2074,"count":1},{"year":2078,"count":1}],"reserveBand":[{"year":2024,"p5":-3.705,"p25":3.948,"p50":9.584,"p75":15.553,"p95":21.114},{"year":2025,"p5":-15.759,"p25":-3.652,"p50":5.282,"p75":13.961,"p95":25.332},{"year":2026,"p5":-35.856,"p25":-19.302,"p50":-7.48,"p75":4.258,"p95":19.897},{"year":2027,"p5":-64.066,"p25":-43.008,"p50":-28.017,"p75":-12.82,"p95":7.729},{"year":2028,"p5":-100.663,"p25":-74.449,"p50":-56.184,"p75":-37.513,"p95":-12.015},{"year":2029,"p5":-146.118,"p25":-113.662,"p50":-91.637,"p75":-69.087,"p95":-38.127},{"year":2030,"p5":-198.931,"p25":-160.17,"p50":-133.947,"p75":-107.39,"p95":-69.807},{"year":2031,"p5":-255.725,"p25":-212.894,"p50":-182.293,"p75":-151.757,"p95":-103.123},{"year":2032,"p5":-316.042,"p25":-269.707,"p50":-235.188,"p75":-198.287,"p95":-123.273},{"year":2033,"p5":-374.75,"p25":-326.975,"p50":-287.97,"p75":-242.2,"p95":0},{"year":2034,"p5":-436.766,"p25":-385.35,"p50":-339.387,"p75":-267.35,"p95":0},{"year":2035,"p5":-499.354,"p25":-442.704,"p50":-385.13,"p75":0,"p95":0},{"year":2036,"p5":-563.594,"p25":-495.571,"p50":-408.257,"p75":0,"p95":0},{"year":2037,"p5":-625.827,"p25":-542.777,"p50":0,"p75":0,"p95":0},{"year":2038,"p5":-687.669,"p25":-581.029,"p50":0,"p75":0,"p95":0},{"year":2039,"p5":-753.127,"p25":-570.048,"p50":0,"p75":0,"p95":0},{"year":2040,"p5":-823.414,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2041,"p5":-882.527,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2042,"p5":-943.796,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2043,"p5":-1008.613,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2044,"p5":-1064.632,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2045,"p5":-1088.018,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2046,"p5":-792.254,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2047,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2048,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2049,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2050,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2051,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2052,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2053,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2054,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2055,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2056,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2057,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2058,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2059,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2060,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2061,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2062,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2063,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2064,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2065,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2066,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2067,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2068,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2069,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2070,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2071,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2072,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2073,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2074,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2075,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2076,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2077,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2078,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2079,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0},{"year":2080,"p5":0,"p25":0,"p50":0,"p75":0,"p95":0}],"balanceBand":[{"year":2024,"p5":-8.983,"p25":-1.33,"p50":4.306,"p75":10.275,"p95":15.836},{"year":2025,"p5":-18.508,"p25":-10.2,"p50":-4.358,"p75":1.606,"p95":7.994},{"year":2026,"p5":-26.902,"p25":-18.456,"p50":-12.371,"p75":-6.539,"p95":-0.142},{"year":2027,"p5":-35.418,"p25":-26.404,"p50":-20.089,"p75":-14.053,"p95":-6.992},{"year":2028,"p5":-43.182,"p25":-34.386,"p50":-27.907,"p75":-21.744,"p95":-13.913},{"year":2029,"p5":-51.313,"p25":-41.664,"p50":-35.237,"p75":-28.685,"p95":-20.172},{"year":2030,"p5":-58.922,"p25":-49.347,"p50":-42.425,"p75":-35.663,"p95":-26.901},{"year":2031,"p5":-67.047,"p25":-56.606,"p50":-49.409,"p75":-42.611,"p95":-33.107},{"year":2032,"p5":-74.48,"p25":-63.534,"p50":-56.123,"p75":-48.981,"p95":-39.128},{"year":2033,"p5":-82.305,"p25":-70.731,"p50":-62.925,"p75":-55.347,"p95":-44.94},{"year":2034,"p5":-89.619,"p25":-77.586,"p50":-69.378,"p75":-61.481,"p95":-50.537},{"year":2035,"p5":-97.19,"p25":-84.076,"p50":-75.623,"p75":-67.383,"p95":-56.219},{"year":2036,"p5":-104.284,"p25":-90.955,"p50":-81.87,"p75":-73.328,"p95":-61.36},{"year":2037,"p5":-111.235,"p25":-97.117,"p50":-87.795,"p75":-78.906,"p95":-66.776},{"year":2038,"p5":-118.288,"p25":-103.448,"p50":-93.715,"p75":-84.422,"p95":-71.799},{"year":2039,"p5":-125.423,"p25":-109.72,"p50":-99.485,"p75":-89.819,"p95":-76.87},{"year":2040,"p5":-131.684,"p25":-115.6,"p50":-105.064,"p75":-94.859,"p95":-81.275},{"year":2041,"p5":-138.094,"p25":-121.4,"p50":-110.692,"p75":-99.963,"p95":-85.678},{"year":2042,"p5":-144.614,"p25":-127.177,"p50":-115.872,"p75":-105.196,"p95":-89.959},{"year":2043,"p5":-151.037,"p25":-132.493,"p50":-120.992,"p75":-109.386,"p95":-94.025},{"year":2044,"p5":-157.486,"p25":-138.164,"p50":-125.984,"p75":-114.1,"p95":-98.624},{"year":2045,"p5":-163.379,"p25":-143.459,"p50":-130.8,"p75":-118.444,"p95":-101.84},{"year":2046,"p5":-169.506,"p25":-148.472,"p50":-135.43,"p75":-123.219,"p95":-105.873},{"year":2047,"p5":-174.735,"p25":-153.677,"p50":-140.11,"p75":-127.043,"p95":-109.751},{"year":2048,"p5":-180.423,"p25":-158.511,"p50":-144.79,"p75":-131.266,"p95":-113.455},{"year":2049,"p5":-186.098,"p25":-163.117,"p50":-148.785,"p75":-135.328,"p95":-116.956},{"year":2050,"p5":-191.293,"p25":-167.898,"p50":-153.178,"p75":-139.106,"p95":-120.708},{"year":2051,"p5":-196.383,"p25":-172.391,"p50":-157.519,"p75":-143.318,"p95":-123.969},{"year":2052,"p5":-202.509,"p25":-177.057,"p50":-161.245,"p75":-146.468,"p95":-126.875},{"year":2053,"p5":-206.717,"p25":-181.27,"p50":-165.12,"p75":-150.127,"p95":-129.989},{"year":2054,"p5":-211.47,"p25":-185.387,"p50":-169.161,"p75":-153.716,"p95":-132.892},{"year":2055,"p5":-216.036,"p25":-189.752,"p50":-172.956,"p75":-156.807,"p95":-135.957},{"year":2056,"p5":-221.503,"p25":-193.534,"p50":-176.29,"p75":-160.181,"p95":-138.919},{"year":2057,"p5":-225.669,"p25":-197.101,"p50":-179.946,"p75":-163.225,"p95":-140.977},{"year":2058,"p5":-231.043,"p25":-201.206,"p50":-183.184,"p75":-166.555,"p95":-143.342},{"year":2059,"p5":-234.886,"p25":-205.214,"p50":-186.425,"p75":-169.277,"p95":-145.922},{"year":2060,"p5":-239.078,"p25":-208.78,"p50":-189.479,"p75":-172.049,"p95":-149.041},{"year":2061,"p5":-243.683,"p25":-211.995,"p50":-192.77,"p75":-174.946,"p95":-150.367},{"year":2062,"p5":-247.602,"p25":-215.71,"p50":-195.583,"p75":-177.545,"p95":-153.316},{"year":2063,"p5":-250.807,"p25":-218.741,"p50":-198.44,"p75":-179.926,"p95":-154.789},{"year":2064,"p5":-255.502,"p25":-222.052,"p50":-201.274,"p75":-182.318,"p95":-156.319},{"year":2065,"p5":-258.658,"p25":-224.738,"p50":-203.892,"p75":-184.728,"p95":-158.991},{"year":2066,"p5":-262.249,"p25":-227.832,"p50":-206.408,"p75":-187.233,"p95":-160.724},{"year":2067,"p5":-266.042,"p25":-231.165,"p50":-208.687,"p75":-189.195,"p95":-162.43},{"year":2068,"p5":-269.81,"p25":-233.924,"p50":-211.467,"p75":-191.189,"p95":-164.021},{"year":2069,"p5":-272.873,"p25":-236.538,"p50":-213.414,"p75":-192.82,"p95":-165.176},{"year":2070,"p5":-276.026,"p25":-239.502,"p50":-215.825,"p75":-195.079,"p95":-167.674},{"year":2071,"p5":-279.615,"p25":-242.257,"p50":-218.305,"p75":-196.701,"p95":-168.482},{"year":2072,"p5":-282.302,"p25":-244.817,"p50":-220.172,"p75":-198.714,"p95":-169.881},{"year":2073,"p5":-285.849,"p25":-247.125,"p50":-222.651,"p75":-200.243,"p95":-171.436},{"year":2074,"p5":-289.798,"p25":-249.405,"p50":-224.809,"p75":-202.41,"p95":-172.888},{"year":2075,"p5":-292.13,"p25":-251.619,"p50":-226.144,"p75":-204.172,"p95":-174.844},{"year":2076,"p5":-294.19,"p25":-253.831,"p50":-228.203,"p75":-205.156,"p95":-175.37},{"year":2077,"p5":-297.433,"p25":-255.824,"p50":-230.125,"p75":-207.034,"p95":-176.012},{"year":2078,"p5":-300.061,"p25":-257.759,"p50":-231.897,"p75":-208.157,"p95":-177.459},{"year":2079,"p5":-302.468,"p25":-259.948,"p50":-233.527,"p75":-209.63,"p95":-178.623},{"year":2080,"p5":-304.538,"p25":-262.117,"p50":-235.22,"p75":-211.011,"p95":-179.223}],"depRatioBand":[{"year":2024,"p5":0.511,"p25":0.511,"p50":0.511,"p75":0.511,"p95":0.511},{"year":2025,"p5":0.538,"p25":0.538,"p50":0.538,"p75":0.539,"p95":0.539},{"year":2026,"p5":0.565,"p25":0.565,"p50":0.565,"p75":0.566,"p95":0.566},{"year":2027,"p5":0.591,"p25":0.592,"p50":0.592,"p75":0.592,"p95":0.593},{"year":2028,"p5":0.617,"p25":0.618,"p50":0.618,"p75":0.618,"p95":0.619},{"year":2029,"p5":0.643,"p25":0.643,"p50":0.644,"p75":0.644,"p95":0.645},{"year":2030,"p5":0.668,"p25":0.669,"p50":0.669,"p75":0.669,"p95":0.67},{"year":2031,"p5":0.693,"p25":0.693,"p50":0.694,"p75":0.694,"p95":0.695},{"year":2032,"p5":0.717,"p25":0.718,"p50":0.718,"p75":0.719,"p95":0.72},{"year":2033,"p5":0.741,"p25":0.742,"p50":0.742,"p75":0.743,"p95":0.744},{"year":2034,"p5":0.764,"p25":0.765,"p50":0.766,"p75":0.767,"p95":0.768},{"year":2035,"p5":0.787,"p25":0.788,"p50":0.789,"p75":0.79,"p95":0.792},{"year":2036,"p5":0.81,"p25":0.811,"p50":0.812,"p75":0.813,"p95":0.815},{"year":2037,"p5":0.832,"p25":0.834,"p50":0.835,"p75":0.836,"p95":0.838},{"year":2038,"p5":0.854,"p25":0.856,"p50":0.857,"p75":0.859,"p95":0.861},{"year":2039,"p5":0.875,"p25":0.878,"p50":0.879,"p75":0.881,"p95":0.883},{"year":2040,"p5":0.897,"p25":0.899,"p50":0.901,"p75":0.902,"p95":0.905},{"year":2041,"p5":0.917,"p25":0.92,"p50":0.922,"p75":0.924,"p95":0.927},{"year":2042,"p5":0.938,"p25":0.941,"p50":0.943,"p75":0.945,"p95":0.948},{"year":2043,"p5":0.958,"p25":0.961,"p50":0.963,"p75":0.966,"p95":0.969},{"year":2044,"p5":0.978,"p25":0.981,"p50":0.984,"p75":0.986,"p95":0.99},{"year":2045,"p5":0.997,"p25":1.001,"p50":1.004,"p75":1.006,"p95":1.01},{"year":2046,"p5":1.017,"p25":1.021,"p50":1.023,"p75":1.026,"p95":1.03},{"year":2047,"p5":1.035,"p25":1.04,"p50":1.043,"p75":1.046,"p95":1.05},{"year":2048,"p5":1.054,"p25":1.059,"p50":1.062,"p75":1.065,"p95":1.07},{"year":2049,"p5":1.072,"p25":1.077,"p50":1.081,"p75":1.084,"p95":1.089},{"year":2050,"p5":1.09,"p25":1.096,"p50":1.099,"p75":1.103,"p95":1.108},{"year":2051,"p5":1.108,"p25":1.114,"p50":1.117,"p75":1.121,"p95":1.127},{"year":2052,"p5":1.126,"p25":1.131,"p50":1.135,"p75":1.14,"p95":1.146},{"year":2053,"p5":1.143,"p25":1.149,"p50":1.153,"p75":1.158,"p95":1.164},{"year":2054,"p5":1.16,"p25":1.166,"p50":1.171,"p75":1.175,"p95":1.182},{"year":2055,"p5":1.176,"p25":1.183,"p50":1.188,"p75":1.193,"p95":1.2},{"year":2056,"p5":1.193,"p25":1.2,"p50":1.205,"p75":1.21,"p95":1.218},{"year":2057,"p5":1.209,"p25":1.216,"p50":1.222,"p75":1.227,"p95":1.235},{"year":2058,"p5":1.225,"p25":1.233,"p50":1.238,"p75":1.244,"p95":1.252},{"year":2059,"p5":1.24,"p25":1.249,"p50":1.255,"p75":1.261,"p95":1.269},{"year":2060,"p5":1.256,"p25":1.264,"p50":1.271,"p75":1.277,"p95":1.286},{"year":2061,"p5":1.271,"p25":1.28,"p50":1.286,"p75":1.293,"p95":1.303},{"year":2062,"p5":1.286,"p25":1.295,"p50":1.302,"p75":1.309,"p95":1.319},{"year":2063,"p5":1.301,"p25":1.31,"p50":1.318,"p75":1.325,"p95":1.335},{"year":2064,"p5":1.315,"p25":1.325,"p50":1.333,"p75":1.34,"p95":1.351},{"year":2065,"p5":1.329,"p25":1.34,"p50":1.348,"p75":1.356,"p95":1.367},{"year":2066,"p5":1.343,"p25":1.355,"p50":1.363,"p75":1.371,"p95":1.383},{"year":2067,"p5":1.357,"p25":1.369,"p50":1.377,"p75":1.386,"p95":1.398},{"year":2068,"p5":1.371,"p25":1.383,"p50":1.392,"p75":1.4,"p95":1.413},{"year":2069,"p5":1.384,"p25":1.397,"p50":1.406,"p75":1.415,"p95":1.429},{"year":2070,"p5":1.398,"p25":1.411,"p50":1.42,"p75":1.429,"p95":1.443},{"year":2071,"p5":1.411,"p25":1.424,"p50":1.434,"p75":1.444,"p95":1.458},{"year":2072,"p5":1.424,"p25":1.438,"p50":1.448,"p75":1.458,"p95":1.473},{"year":2073,"p5":1.436,"p25":1.451,"p50":1.461,"p75":1.472,"p95":1.487},{"year":2074,"p5":1.449,"p25":1.464,"p50":1.475,"p75":1.486,"p95":1.502},{"year":2075,"p5":1.461,"p25":1.477,"p50":1.488,"p75":1.499,"p95":1.516},{"year":2076,"p5":1.473,"p25":1.489,"p50":1.501,"p75":1.513,"p95":1.53},{"year":2077,"p5":1.485,"p25":1.502,"p50":1.514,"p75":1.526,"p95":1.544},{"year":2078,"p5":1.497,"p25":1.514,"p50":1.527,"p75":1.539,"p95":1.557},{"year":2079,"p5":1.509,"p25":1.526,"p50":1.539,"p75":1.552,"p95":1.571},{"year":2080,"p5":1.52,"p25":1.538,"p50":1.552,"p75":1.565,"p95":1.584}],"scenarios":{"pessimistic":{"reserve":[{"year":2024,"value":23.778},{"year":2025,"value":24.083},{"year":2026,"value":17.439},{"year":2027,"value":-4.154},{"year":2028,"value":-36.944},{"year":2029,"value":-66.578},{"year":2030,"value":-112.413},{"year":2031,"value":-178.903},{"year":2032,"value":-232.622},{"year":2033,"value":0},{"year":2034,"value":0},{"year":2035,"value":0},{"year":2036,"value":0},{"year":2037,"value":0},{"year":2038,"value":0},{"year":2039,"value":0},{"year":2040,"value":0},{"year":2041,"value":0},{"year":2042,"value":0},{"year":2043,"value":0},{"year":2044,"value":0},{"year":2045,"value":0},{"year":2046,"value":0},{"year":2047,"value":0},{"year":2048,"value":0},{"year":2049,"value":0},{"year":2050,"value":0},{"year":2051,"value":0},{"year":2052,"value":0},{"year":2053,"value":0},{"year":2054,"value":0},{"year":2055,"value":0},{"year":2056,"value":0},{"year":2057,"value":0},{"year":2058,"value":0},{"year":2059,"value":0},{"year":2060,"value":0},{"year":2061,"value":0},{"year":2062,"value":0},{"year":2063,"value":0},{"year":2064,"value":0},{"year":2065,"value":0},{"year":2066,"value":0},{"year":2067,"value":0},{"year":2068,"value":0},{"year":2069,"value":0},{"year":2070,"value":0},{"year":2071,"value":0},{"year":2072,"value":0},{"year":2073,"value":0},{"year":2074,"value":0},{"year":2075,"value":0},{"year":2076,"value":0},{"year":2077,"value":0},{"year":2078,"value":0},{"year":2079,"value":0},{"year":2080,"value":0}],"balance":[{"year":2024,"value":18.5},{"year":2025,"value":-0.052},{"year":2026,"value":-7.005},{"year":2027,"value":-21.855},{"year":2028,"value":-32.79},{"year":2029,"value":-29.634},{"year":2030,"value":-45.834},{"year":2031,"value":-66.49},{"year":2032,"value":-53.72},{"year":2033,"value":-84.031},{"year":2034,"value":-66.22},{"year":2035,"value":-70.463},{"year":2036,"value":-93.27},{"year":2037,"value":-87.761},{"year":2038,"value":-106.123},{"year":2039,"value":-96.601},{"year":2040,"value":-110.546},{"year":2041,"value":-113.676},{"year":2042,"value":-137.344},{"year":2043,"value":-128.336},{"year":2044,"value":-129.916},{"year":2045,"value":-146.428},{"year":2046,"value":-138.468},{"year":2047,"value":-148.997},{"year":2048,"value":-168.128},{"year":2049,"value":-162.302},{"year":2050,"value":-175.573},{"year":2051,"value":-164.294},{"year":2052,"value":-183.685},{"year":2053,"value":-187.31},{"year":2054,"value":-202.693},{"year":2055,"value":-193.293},{"year":2056,"value":-195.89},{"year":2057,"value":-196.629},{"year":2058,"value":-200.288},{"year":2059,"value":-207.196},{"year":2060,"value":-221.459},{"year":2061,"value":-205.203},{"year":2062,"value":-220.332},{"year":2063,"value":-223.104},{"year":2064,"value":-225.073},{"year":2065,"value":-220},{"year":2066,"value":-220.598},{"year":2067,"value":-230.367},{"year":2068,"value":-229.562},{"year":2069,"value":-230.152},{"year":2070,"value":-218.038},{"year":2071,"value":-234.856},{"year":2072,"value":-231.985},{"year":2073,"value":-226.232},{"year":2074,"value":-227.368},{"year":2075,"value":-230.316},{"year":2076,"value":-240.11},{"year":2077,"value":-238.796},{"year":2078,"value":-252.495},{"year":2079,"value":-244.019},{"year":2080,"value":-242.129}],"depRatio":[{"year":2024,"value":0.511},{"year":2025,"value":0.538},{"year":2026,"value":0.565},{"year":2027,"value":0.592},{"year":2028,"value":0.618},{"year":2029,"value":0.644},{"year":2030,"value":0.669},{"year":2031,"value":0.694},{"year":2032,"value":0.719},{"year":2033,"value":0.743},{"year":2034,"value":0.767},{"year":2035,"value":0.79},{"year":2036,"value":0.814},{"year":2037,"value":0.837},{"year":2038,"value":0.859},{"year":2039,"value":0.881},{"year":2040,"value":0.903},{"year":2041,"value":0.924},{"year":2042,"value":0.945},{"year":2043,"value":0.965},{"year":2044,"value":0.985},{"year":2045,"value":1.006},{"year":2046,"value":1.025},{"year":2047,"value":1.046},{"year":2048,"value":1.065},{"year":2049,"value":1.084},{"year":2050,"value":1.103},{"year":2051,"value":1.121},{"year":2052,"value":1.139},{"year":2053,"value":1.156},{"year":2054,"value":1.174},{"year":2055,"value":1.191},{"year":2056,"value":1.208},{"year":2057,"value":1.225},{"year":2058,"value":1.242},{"year":2059,"value":1.258},{"year":2060,"value":1.274},{"year":2061,"value":1.289},{"year":2062,"value":1.304},{"year":2063,"value":1.32},{"year":2064,"value":1.335},{"year":2065,"value":1.349},{"year":2066,"value":1.365},{"year":2067,"value":1.38},{"year":2068,"value":1.394},{"year":2069,"value":1.408},{"year":2070,"value":1.422},{"year":2071,"value":1.435},{"year":2072,"value":1.449},{"year":2073,"value":1.463},{"year":2074,"value":1.476},{"year":2075,"value":1.489},{"year":2076,"value":1.503},{"year":2077,"value":1.517},{"year":2078,"value":1.529},{"year":2079,"value":1.543},{"year":2080,"value":1.556}]},"baseline":{"reserve":[{"year":2024,"value":19.709},{"year":2025,"value":14.54},{"year":2026,"value":3.706},{"year":2027,"value":-15.424},{"year":2028,"value":-37.786},{"year":2029,"value":-74.9},{"year":2030,"value":-112.344},{"year":2031,"value":-157.701},{"year":2032,"value":-224.13},{"year":2033,"value":-284.943},{"year":2034,"value":-357.38},{"year":2035,"value":-442.844},{"year":2036,"value":-526.576},{"year":2037,"value":0},{"year":2038,"value":0},{"year":2039,"value":0},{"year":2040,"value":0},{"year":2041,"value":0},{"year":2042,"value":0},{"year":2043,"value":0},{"year":2044,"value":0},{"year":2045,"value":0},{"year":2046,"value":0},{"year":2047,"value":0},{"year":2048,"value":0},{"year":2049,"value":0},{"year":2050,"value":0},{"year":2051,"value":0},{"year":2052,"value":0},{"year":2053,"value":0},{"year":2054,"value":0},{"year":2055,"value":0},{"year":2056,"value":0},{"year":2057,"value":0},{"year":2058,"value":0},{"year":2059,"value":0},{"year":2060,"value":0},{"year":2061,"value":0},{"year":2062,"value":0},{"year":2063,"value":0},{"year":2064,"value":0},{"year":2065,"value":0},{"year":2066,"value":0},{"year":2067,"value":0},{"year":2068,"value":0},{"year":2069,"value":0},{"year":2070,"value":0},{"year":2071,"value":0},{"year":2072,"value":0},{"year":2073,"value":0},{"year":2074,"value":0},{"year":2075,"value":0},{"year":2076,"value":0},{"year":2077,"value":0},{"year":2078,"value":0},{"year":2079,"value":0},{"year":2080,"value":0}],"balance":[{"year":2024,"value":14.431},{"year":2025,"value":-5.464},{"year":2026,"value":-11.053},{"year":2027,"value":-19.185},{"year":2028,"value":-22.362},{"year":2029,"value":-37.113},{"year":2030,"value":-37.445},{"year":2031,"value":-45.357},{"year":2032,"value":-66.429},{"year":2033,"value":-60.813},{"year":2034,"value":-72.436},{"year":2035,"value":-85.464},{"year":2036,"value":-83.733},{"year":2037,"value":-91.859},{"year":2038,"value":-88.406},{"year":2039,"value":-94.825},{"year":2040,"value":-107.459},{"year":2041,"value":-108.136},{"year":2042,"value":-106.789},{"year":2043,"value":-120.534},{"year":2044,"value":-127.647},{"year":2045,"value":-119.003},{"year":2046,"value":-119.726},{"year":2047,"value":-133.618},{"year":2048,"value":-134.929},{"year":2049,"value":-128.85},{"year":2050,"value":-131.605},{"year":2051,"value":-129.983},{"year":2052,"value":-137.519},{"year":2053,"value":-152.704},{"year":2054,"value":-146.017},{"year":2055,"value":-155.379},{"year":2056,"value":-170.426},{"year":2057,"value":-165.496},{"year":2058,"value":-177.862},{"year":2059,"value":-180.072},{"year":2060,"value":-192.907},{"year":2061,"value":-191.916},{"year":2062,"value":-203.279},{"year":2063,"value":-187.794},{"year":2064,"value":-189.195},{"year":2065,"value":-204.447},{"year":2066,"value":-200.305},{"year":2067,"value":-196.571},{"year":2068,"value":-197.657},{"year":2069,"value":-199.228},{"year":2070,"value":-201.185},{"year":2071,"value":-205.806},{"year":2072,"value":-207.677},{"year":2073,"value":-206.628},{"year":2074,"value":-216.298},{"year":2075,"value":-230.331},{"year":2076,"value":-237.055},{"year":2077,"value":-228.959},{"year":2078,"value":-236.747},{"year":2079,"value":-229.163},{"year":2080,"value":-233.353}],"depRatio":[{"year":2024,"value":0.511},{"year":2025,"value":0.539},{"year":2026,"value":0.566},{"year":2027,"value":0.593},{"year":2028,"value":0.619},{"year":2029,"value":0.644},{"year":2030,"value":0.67},{"year":2031,"value":0.695},{"year":2032,"value":0.719},{"year":2033,"value":0.743},{"year":2034,"value":0.768},{"year":2035,"value":0.791},{"year":2036,"value":0.814},{"year":2037,"value":0.837},{"year":2038,"value":0.86},{"year":2039,"value":0.881},{"year":2040,"value":0.903},{"year":2041,"value":0.925},{"year":2042,"value":0.946},{"year":2043,"value":0.966},{"year":2044,"value":0.986},{"year":2045,"value":1.007},{"year":2046,"value":1.027},{"year":2047,"value":1.047},{"year":2048,"value":1.065},{"year":2049,"value":1.084},{"year":2050,"value":1.103},{"year":2051,"value":1.121},{"year":2052,"value":1.138},{"year":2053,"value":1.155},{"year":2054,"value":1.172},{"year":2055,"value":1.189},{"year":2056,"value":1.206},{"year":2057,"value":1.223},{"year":2058,"value":1.239},{"year":2059,"value":1.255},{"year":2060,"value":1.272},{"year":2061,"value":1.288},{"year":2062,"value":1.304},{"year":2063,"value":1.32},{"year":2064,"value":1.335},{"year":2065,"value":1.351},{"year":2066,"value":1.366},{"year":2067,"value":1.381},{"year":2068,"value":1.396},{"year":2069,"value":1.411},{"year":2070,"value":1.424},{"year":2071,"value":1.438},{"year":2072,"value":1.452},{"year":2073,"value":1.465},{"year":2074,"value":1.479},{"year":2075,"value":1.491},{"year":2076,"value":1.505},{"year":2077,"value":1.518},{"year":2078,"value":1.531},{"year":2079,"value":1.543},{"year":2080,"value":1.555}]},"optimistic":{"reserve":[{"year":2024,"value":18.444},{"year":2025,"value":8.767},{"year":2026,"value":-5.937},{"year":2027,"value":-25.565},{"year":2028,"value":-45.073},{"year":2029,"value":-77.243},{"year":2030,"value":-116.069},{"year":2031,"value":-156.146},{"year":2032,"value":-215.121},{"year":2033,"value":-278.817},{"year":2034,"value":-334.998},{"year":2035,"value":-405.781},{"year":2036,"value":-475.404},{"year":2037,"value":-552.532},{"year":2038,"value":-630.089},{"year":2039,"value":-714.129},{"year":2040,"value":-792.198},{"year":2041,"value":-869.469},{"year":2042,"value":-960.551},{"year":2043,"value":-1046.01},{"year":2044,"value":-1138.415},{"year":2045,"value":-1244.463},{"year":2046,"value":0},{"year":2047,"value":0},{"year":2048,"value":0},{"year":2049,"value":0},{"year":2050,"value":0},{"year":2051,"value":0},{"year":2052,"value":0},{"year":2053,"value":0},{"year":2054,"value":0},{"year":2055,"value":0},{"year":2056,"value":0},{"year":2057,"value":0},{"year":2058,"value":0},{"year":2059,"value":0},{"year":2060,"value":0},{"year":2061,"value":0},{"year":2062,"value":0},{"year":2063,"value":0},{"year":2064,"value":0},{"year":2065,"value":0},{"year":2066,"value":0},{"year":2067,"value":0},{"year":2068,"value":0},{"year":2069,"value":0},{"year":2070,"value":0},{"year":2071,"value":0},{"year":2072,"value":0},{"year":2073,"value":0},{"year":2074,"value":0},{"year":2075,"value":0},{"year":2076,"value":0},{"year":2077,"value":0},{"year":2078,"value":0},{"year":2079,"value":0},{"year":2080,"value":0}],"balance":[{"year":2024,"value":13.166},{"year":2025,"value":-9.954},{"year":2026,"value":-14.835},{"year":2027,"value":-19.628},{"year":2028,"value":-19.508},{"year":2029,"value":-32.17},{"year":2030,"value":-38.826},{"year":2031,"value":-40.077},{"year":2032,"value":-58.975},{"year":2033,"value":-63.696},{"year":2034,"value":-56.181},{"year":2035,"value":-70.784},{"year":2036,"value":-69.622},{"year":2037,"value":-77.128},{"year":2038,"value":-77.557},{"year":2039,"value":-84.041},{"year":2040,"value":-78.069},{"year":2041,"value":-77.271},{"year":2042,"value":-91.082},{"year":2043,"value":-85.459},{"year":2044,"value":-92.404},{"year":2045,"value":-106.048},{"year":2046,"value":-114.404},{"year":2047,"value":-111.42},{"year":2048,"value":-116.205},{"year":2049,"value":-118.16},{"year":2050,"value":-115.33},{"year":2051,"value":-119.029},{"year":2052,"value":-129.27},{"year":2053,"value":-125.424},{"year":2054,"value":-142.867},{"year":2055,"value":-131.717},{"year":2056,"value":-126.281},{"year":2057,"value":-128.868},{"year":2058,"value":-129.625},{"year":2059,"value":-146.048},{"year":2060,"value":-138.519},{"year":2061,"value":-153.33},{"year":2062,"value":-170.579},{"year":2063,"value":-155.567},{"year":2064,"value":-158.663},{"year":2065,"value":-163.158},{"year":2066,"value":-160.413},{"year":2067,"value":-160.186},{"year":2068,"value":-171.663},{"year":2069,"value":-166.033},{"year":2070,"value":-170.646},{"year":2071,"value":-179.23},{"year":2072,"value":-177.573},{"year":2073,"value":-171.731},{"year":2074,"value":-189.43},{"year":2075,"value":-179.418},{"year":2076,"value":-194.553},{"year":2077,"value":-192.9},{"year":2078,"value":-191.129},{"year":2079,"value":-198.155},{"year":2080,"value":-203.926}],"depRatio":[{"year":2024,"value":0.511},{"year":2025,"value":0.538},{"year":2026,"value":0.565},{"year":2027,"value":0.592},{"year":2028,"value":0.618},{"year":2029,"value":0.643},{"year":2030,"value":0.669},{"year":2031,"value":0.694},{"year":2032,"value":0.718},{"year":2033,"value":0.743},{"year":2034,"value":0.767},{"year":2035,"value":0.791},{"year":2036,"value":0.814},{"year":2037,"value":0.837},{"year":2038,"value":0.859},{"year":2039,"value":0.882},{"year":2040,"value":0.905},{"year":2041,"value":0.927},{"year":2042,"value":0.948},{"year":2043,"value":0.97},{"year":2044,"value":0.992},{"year":2045,"value":1.013},{"year":2046,"value":1.034},{"year":2047,"value":1.053},{"year":2048,"value":1.073},{"year":2049,"value":1.094},{"year":2050,"value":1.113},{"year":2051,"value":1.132},{"year":2052,"value":1.151},{"year":2053,"value":1.17},{"year":2054,"value":1.189},{"year":2055,"value":1.207},{"year":2056,"value":1.224},{"year":2057,"value":1.241},{"year":2058,"value":1.258},{"year":2059,"value":1.275},{"year":2060,"value":1.292},{"year":2061,"value":1.309},{"year":2062,"value":1.327},{"year":2063,"value":1.343},{"year":2064,"value":1.358},{"year":2065,"value":1.373},{"year":2066,"value":1.389},{"year":2067,"value":1.404},{"year":2068,"value":1.419},{"year":2069,"value":1.435},{"year":2070,"value":1.45},{"year":2071,"value":1.466},{"year":2072,"value":1.48},{"year":2073,"value":1.493},{"year":2074,"value":1.508},{"year":2075,"value":1.522},{"year":2076,"value":1.535},{"year":2077,"value":1.548},{"year":2078,"value":1.561},{"year":2079,"value":1.576},{"year":2080,"value":1.589}]}},"improvements":[{"id":1,"title":"Retirement Age Elasticity","rationale":"Model the dynamic adjustment of retirement age (currently fixed at ~66) as a function of life expectancy improvements. Each year life expectancy rises by 0.1 years, the effective retirement age could increase by 0.075 years (3/4 rule). This directly reduces the RETIREMENT_RATE and increases active workers, strongly delaying collapse by 5–15 years in median scenarios.","complexity":"medium"},{"id":2,"title":"Total Factor Productivity (TFP) per Worker","rationale":"Current model uses a fixed contribution-per-worker growth tied to GDP. A TFP component (driven by R&D spending, digitalization, human capital accumulation) would decouple wage growth from headcount decline — crucial as Spain ages. Model as: AvgWage(t) = AvgWage(t-1) × (1 + TFP_growth + CPI). Historical Spanish TFP ≈ 0.3–0.7% per year (Banco de España data).","complexity":"medium"},{"id":3,"title":"Pension Benefit Reforms (Sustainability Factor)","rationale":"Spain's 2011 reform introduced a Sustainability Factor (SF) that adjusts initial pension benefits based on life expectancy at retirement. Implement SF(t) = e0_base / e0(t) where e0 is life expectancy at 65. New pensions would be reduced as longevity increases, partially offsetting the cost spiral. This is already in Spanish law but suspended since 2019.","complexity":"medium"},{"id":4,"title":"Age-Cohort Mortality Tables (Stochastic Longevity Risk)","rationale":"Current model uses a flat MORTALITY_RETIRED rate. Real actuarial models use age-specific mortality tables (e.g. PERM/F 2000-P from UNESPA). Stochastic longevity risk (unexpected improvements in survival) is the #1 underestimated liability in defined-benefit pension systems. Implement a Lee-Carter mortality model with its own stochastic k(t) drift component.","complexity":"high"},{"id":5,"title":"Interest Rate & Asset Liability Management","rationale":"The reserve fund currently earns a fixed 1.5% risk-free rate. In reality, fund managers allocate across asset classes (bonds, equities, real estate). Model the fund return as a stochastic process: R(t) ~ N(μ_portfolio, σ_portfolio) correlated with GDP growth (equity risk premium). A 50/50 bond-equity split has μ ≈ 4.5%, σ ≈ 8% historically — significantly different from 1.5% fixed.","complexity":"high"},{"id":6,"title":"Political Feedback Loop (Contribution Rate Reforms)","rationale":"When the Sustainability Index drops below a threshold (e.g. 0.85), model an automatic or politically triggered increase in contribution rates (e.g. +0.5pp per year). This captures the real-world policy response and shows how reform timing affects collapse probability. Spain's PACTO DE TOLEDO provides a framework for such triggers.","complexity":"low"}],"generatedAt":"2026-03-18T16:48:28.773Z"};
+
+// ── Chart.js global defaults ────────────────────────────────────────────────
+Chart.defaults.color = '#64748b';
+Chart.defaults.borderColor = '#1e2535';
+Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+Chart.defaults.font.size = 11;
+
+const labels = RAW.years;
+const toY = d => d.value;
+
+// ── Stat cards ──────────────────────────────────────────────────────────────
+const cs = RAW.collapseStats;
+const rf = RAW.reserveFundStats;
+const cards = [
+  { label: 'Collapse P5 (Pessimistic)',  value: cs.p5  ?? '—', sub: 'Earliest 5% of scenarios',  cls: 'red' },
+  { label: 'Collapse P50 (Baseline)',    value: cs.p50 ?? '—', sub: 'Median scenario',            cls: 'orange' },
+  { label: 'Collapse P95 (Optimistic)',  value: cs.p95 ?? '—', sub: 'Latest 5% of scenarios',     cls: 'yellow' },
+  { label: '% Scenarios Collapse',       value: cs.pctCollapsed + '%', sub: 'Out of ' + RAW.iterations.toLocaleString() + ' runs', cls: 'red' },
+  { label: 'Reserve Fund P50 at 2080',  value: '€' + rf.p50_finalFund + 'B', sub: 'Median final fund',         cls: 'muted' },
+  { label: 'Reserve Fund P95 at 2080',  value: '€' + rf.p95_finalFund + 'B', sub: 'Best-case final fund',      cls: 'green' },
+];
+const statsGrid = document.getElementById('statsGrid');
+cards.forEach(c => {
+  statsGrid.innerHTML += `
+    <div class="stat-card">
+      <div class="label">${c.label}</div>
+      <div class="value ${c.cls}">${c.value}</div>
+      <div class="sub">${c.sub}</div>
+    </div>`;
+});
+
+// ── Chart 1: Collapse Histogram ──────────────────────────────────────────────
+new Chart(document.getElementById('histChart'), {
+  type: 'bar',
+  data: {
+    labels: RAW.histogram.map(d => d.year),
+    datasets: [{
+      label: 'Collapses',
+      data: RAW.histogram.map(d => d.count),
+      backgroundColor: ctx => {
+        const y = RAW.histogram[ctx.dataIndex]?.year ?? 0;
+        if (y <= cs.p5)  return 'rgba(248,113,113,0.85)';
+        if (y <= cs.p50) return 'rgba(251,146,60,0.75)';
+        if (y <= cs.p95) return 'rgba(250,204,21,0.65)';
+        return 'rgba(74,222,128,0.55)';
+      },
+      borderWidth: 0,
+      borderRadius: 2,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.parsed.y.toLocaleString()} collapses (${((ctx.parsed.y/RAW.iterations)*100).toFixed(1)}%)`
+        }
+      }
+    },
+    scales: {
+      x: { grid: { color: '#1e2535' }, ticks: { maxTicksLimit: 10 } },
+      y: { grid: { color: '#1e2535' }, title: { display: true, text: 'Number of iterations' } }
+    }
+  }
+});
+
+// ── Chart 2: Reserve Fund Fan ────────────────────────────────────────────────
+const rb = RAW.reserveBand;
+new Chart(document.getElementById('reserveChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [
+      // Fan bands (filled between)
+      {
+        label: 'P95 band',
+        data: rb.map(d => d.p95),
+        borderColor: 'transparent',
+        backgroundColor: 'rgba(96,165,250,0.08)',
+        fill: '+1', pointRadius: 0, tension: 0.3,
+      },
+      {
+        label: 'P75 band',
+        data: rb.map(d => d.p75),
+        borderColor: 'transparent',
+        backgroundColor: 'rgba(96,165,250,0.10)',
+        fill: '+1', pointRadius: 0, tension: 0.3,
+      },
+      {
+        label: 'P25 band',
+        data: rb.map(d => d.p25),
+        borderColor: 'transparent',
+        backgroundColor: 'rgba(96,165,250,0.10)',
+        fill: '+1', pointRadius: 0, tension: 0.3,
+      },
+      {
+        label: 'P5 band',
+        data: rb.map(d => d.p5),
+        borderColor: 'transparent',
+        backgroundColor: 'rgba(96,165,250,0.08)',
+        fill: false, pointRadius: 0, tension: 0.3,
+      },
+      // Scenario lines
+      { label: 'Pessimistic (P5)',  data: RAW.scenarios.pessimistic.reserve.map(toY), borderColor: '#f87171', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+      { label: 'Baseline (P50)',    data: RAW.scenarios.baseline.reserve.map(toY),    borderColor: '#60a5fa', borderWidth: 2,   pointRadius: 0, tension: 0.3, fill: false },
+      { label: 'Optimistic (P95)', data: RAW.scenarios.optimistic.reserve.map(toY),  borderColor: '#4ade80', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: true, labels: { filter: i => i.datasetIndex >= 4, boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: €${ctx.parsed.y.toFixed(1)}B` } }
+    },
+    scales: {
+      x: { grid: { color: '#1e2535' }, ticks: { maxTicksLimit: 10 } },
+      y: { grid: { color: '#1e2535' }, title: { display: true, text: '€B' } }
+    }
+  }
+});
+
+// ── Chart 3: Dependency Ratio ────────────────────────────────────────────────
+new Chart(document.getElementById('depChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [
+      { label: 'Critical threshold (1.0)', data: labels.map(() => 1.0), borderColor: 'rgba(248,113,113,0.5)', borderDash: [5,4], borderWidth: 1, pointRadius: 0, fill: false },
+      { label: 'Pessimistic (P5)',  data: RAW.scenarios.pessimistic.depRatio.map(toY), borderColor: '#f87171', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+      { label: 'Baseline (P50)',    data: RAW.scenarios.baseline.depRatio.map(toY),    borderColor: '#60a5fa', borderWidth: 2,   pointRadius: 0, tension: 0.3, fill: false },
+      { label: 'Optimistic (P95)', data: RAW.scenarios.optimistic.depRatio.map(toY),  borderColor: '#4ade80', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: true, labels: { boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(3)}` } }
+    },
+    scales: {
+      x: { grid: { color: '#1e2535' }, ticks: { maxTicksLimit: 10 } },
+      y: { grid: { color: '#1e2535' }, title: { display: true, text: 'Retirees / Active Workers' }, min: 0.4 }
+    }
+  }
+});
+
+// ── Chart 4: Annual Balance ──────────────────────────────────────────────────
+new Chart(document.getElementById('balanceChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [
+      { label: 'Zero line', data: labels.map(() => 0), borderColor: 'rgba(100,116,139,0.4)', borderDash: [5,4], borderWidth: 1, pointRadius: 0, fill: false },
+      { label: 'Pessimistic (P5)',  data: RAW.scenarios.pessimistic.balance.map(toY), borderColor: '#f87171', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+      { label: 'Baseline (P50)',    data: RAW.scenarios.baseline.balance.map(toY),    borderColor: '#60a5fa', borderWidth: 2,   pointRadius: 0, tension: 0.3, fill: false },
+      { label: 'Optimistic (P95)', data: RAW.scenarios.optimistic.balance.map(toY),  borderColor: '#4ade80', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: true, labels: { filter: i => i.datasetIndex > 0, boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: €${ctx.parsed.y.toFixed(1)}B/yr` } }
+    },
+    scales: {
+      x: { grid: { color: '#1e2535' }, ticks: { maxTicksLimit: 10 } },
+      y: { grid: { color: '#1e2535' }, title: { display: true, text: '€B / year' } }
+    }
+  }
+});
+
+// ── Improvement cards ─────────────────────────────────────────────────────────
+const impGrid = document.getElementById('impGrid');
+RAW.improvements.forEach(imp => {
+  const badge = { low: 'badge-low', medium: 'badge-medium', high: 'badge-high' }[imp.complexity];
+  impGrid.innerHTML += `
+    <div class="imp-card">
+      <div class="imp-header">
+        <span class="imp-id">#${imp.id}</span>
+        <span class="imp-title">${imp.title}</span>
+        <span class="badge ${badge}">${imp.complexity}</span>
+      </div>
+      <p>${imp.rationale}</p>
+    </div>`;
+});
+
+// ── Footer ────────────────────────────────────────────────────────────────────
+document.getElementById('footer').textContent =
+  'Generated ' + new Date(RAW.generatedAt).toLocaleString() +
+  ' · Spain Pension Crash Simulator v1.0.0 · Monte Carlo PAYG Model';
+</script>
+</body>
+</html>
